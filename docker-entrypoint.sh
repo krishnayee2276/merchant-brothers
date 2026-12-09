@@ -47,4 +47,8 @@ EOF
     chmod 640 /var/www/html/includes/config.php
 fi
 
+# Ensure runtime writable directories exist (safe even when a Railway volume is mounted)
+mkdir -p /var/www/html/logs /var/www/html/storage/cache/rate_limit /var/www/html/uploads/inquiries
+chown -R www-data:www-data /var/www/html/logs /var/www/html/storage /var/www/html/uploads/inquiries
+
 exec "$@"

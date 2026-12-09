@@ -17,6 +17,7 @@ RUN { \
 
 # Allow .htaccess overrides and map /merchant-brothers alias to /var/www/html
 RUN { \
+    echo 'ServerName localhost'; \
     echo 'Alias /merchant-brothers /var/www/html'; \
     echo '<Directory /var/www/html>'; \
     echo '    Options -Indexes +FollowSymLinks'; \

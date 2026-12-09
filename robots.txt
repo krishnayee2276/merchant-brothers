@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Exclude private admin area and temporary uploads
+Disallow: /admin/
+Disallow: /admin
+Disallow: /uploads/temp/
+Disallow: /includes/
+Disallow: /logs/
+
+# Sitemap location
+Sitemap: http://localhost/merchant-brothers/sitemap.xml

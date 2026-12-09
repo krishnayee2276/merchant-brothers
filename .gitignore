@@ -1,0 +1,41 @@
+# Environment & Local Configuration (Never commit real credentials)
+.env
+.env.*
+!.env.example
+includes/config.php
+
+# Database Dumps, Schemas with Seed Credentials & Backups
+*.sql
+*.sqlite
+*.db
+*.bak
+*.tmp
+backups/
+staging/
+quarantine/
+
+# Logs (preserve .htaccess)
+*.log
+logs/*
+!logs/.htaccess
+
+# Internal Runtime Storage & Cache (preserve .htaccess)
+storage/*
+!storage/.htaccess
+
+# Customer Inquiry Attachments (Private Data)
+uploads/inquiries/*
+
+# Internal Audit Reports
+Merchant_Brothers_*_Report.md
+
+# Dependencies & Package Caches
+node_modules/
+vendor/
+
+# OS & IDE Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

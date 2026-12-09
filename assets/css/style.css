@@ -1,0 +1,400 @@
+/* =============================================================
+   Merchant Brothers – Enterprise Design System
+   Premium B2B Industrial Web Platform
+   ============================================================= */
+
+/* ── Base Reset & Smooth Scroll ─────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+    scroll-behavior: smooth;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+body {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+img, video, iframe {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ── Mobile Navigation Drawer Visibility ────────────────────── */
+#mobile-menu {
+    display: none;
+}
+#mobile-menu.open {
+    display: block !important;
+}
+
+/* ── Typography Hierarchy ──────────────────────────────────── */
+h1 { font-family: 'Sora', sans-serif; font-weight: 800; letter-spacing: -0.03em; }
+h2, h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; font-weight: 600; letter-spacing: -0.01em; }
+
+body, p, span, li { font-family: 'Manrope', sans-serif; font-weight: 400; }
+
+button, .btn, .btn-primary, .btn-secondary, .btn-outline,
+input[type="submit"], a.btn { font-family: 'Inter', sans-serif; font-weight: 600; }
+
+nav a, .nav-link, .nav-link-animated { font-family: 'Inter', sans-serif; font-weight: 500; }
+
+/* ── Custom Scrollbar ──────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #4D774E; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #164A41; }
+
+/* ── Animated Nav Underline ────────────────────────────────── */
+.nav-link-animated {
+    position: relative;
+    transition: color 0.25s ease;
+}
+.nav-link-animated::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    width: 0;
+    height: 2.5px;
+    background: #F1B24A;
+    border-radius: 2px;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nav-link-animated:hover::after,
+.nav-link-animated.active::after { width: 100%; }
+
+/* ── Header ────────────────────────────────────────────────── */
+#header {
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+#header.scrolled {
+    background-color: rgba(22, 74, 65, 0.98) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.4);
+}
+
+/* ── Dropdown Menu ─────────────────────────────────────────── */
+.dropdown-menu {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) scale(0.97);
+    transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.25s ease;
+    transform-origin: top left;
+    z-index: 100 !important;
+    background-color: #0E342D !important;
+    border: 1px solid rgba(241, 178, 74, 0.3) !important;
+    box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.65), 0 0 1px rgba(255, 255, 255, 0.15) !important;
+}
+.dropdown-menu::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 0;
+    right: 0;
+    height: 12px;
+}
+.group:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+/* ── Primary Button Micro-Interactions ─────────────────────── */
+.btn-primary {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.6s ease;
+}
+.btn-primary:hover::before { left: 100%; }
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -6px rgba(241,178,74,0.45);
+}
+.btn-primary:active {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -4px rgba(241,178,74,0.3);
+}
+
+/* ── Outline Button ────────────────────────────────────────── */
+.btn-outline {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-outline:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(22, 74, 65, 0.2);
+}
+
+/* ── Category Cards (Home) ─────────────────────────────────── */
+.category-card {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.category-card:hover {
+    transform: translateY(-8px);
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(241,178,74,0.7);
+    box-shadow: 0 24px 48px -12px rgba(0,0,0,0.4);
+}
+
+/* ── Product Cards ─────────────────────────────────────────── */
+.product-card {
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(229,231,235,0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    border-radius: 1.5rem;
+}
+.product-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(77,119,78,0.35);
+    box-shadow: 0 20px 44px -10px rgba(22,74,65,0.16);
+}
+.product-card .product-img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+}
+.product-card:hover .product-img {
+    transform: none;
+}
+
+/* ── Stat / Info Cards ─────────────────────────────────────── */
+.stat-card {
+    transition: all 0.3s ease;
+}
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px -8px rgba(22,74,65,0.12);
+}
+
+/* ── Form Inputs Premium ───────────────────────────────────── */
+.form-input-premium {
+    border: 1.5px solid #E2E8F0;
+    transition: all 0.25s ease;
+    background: #F8FAFC;
+    min-height: 46px;
+}
+.form-input-premium:focus {
+    border-color: #4D774E;
+    box-shadow: 0 0 0 4px rgba(77,119,78,0.15);
+    background: #FFFFFF;
+    outline: none;
+}
+
+/* ── Floating WhatsApp Button ───────────────────────────────── */
+.whatsapp-float {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 999;
+    width: 58px;
+    height: 58px;
+    background: #25D366;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 26px;
+    box-shadow: 0 8px 24px rgba(37,211,102,0.45);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+}
+.whatsapp-float:hover {
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 14px 32px rgba(37,211,102,0.55);
+    color: #fff;
+}
+.whatsapp-float .wa-tooltip {
+    position: absolute;
+    right: 68px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #0F172A;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+}
+.whatsapp-float .wa-tooltip::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 5px solid transparent;
+    border-left-color: #0F172A;
+}
+.whatsapp-float:hover .wa-tooltip {
+    opacity: 1;
+}
+@media (max-width: 640px) {
+    .whatsapp-float {
+        bottom: 20px;
+        right: 20px;
+        width: 50px;
+        height: 50px;
+        font-size: 24px;
+    }
+    .whatsapp-float .wa-tooltip {
+        display: none !important;
+    }
+}
+
+/* ── Pulse Ring ────────────────────────────────────────────── */
+.whatsapp-float::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #25D366;
+    animation: wa-pulse 2.5s ease-out infinite;
+    z-index: -1;
+}
+@keyframes wa-pulse {
+    0%   { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(1.65); opacity: 0; }
+}
+
+/* ── Hero Video ────────────────────────────────────────────── */
+.video-container {
+    position: relative;
+    min-height: 90vh;
+    overflow: hidden;
+}
+.video-container video {
+    position: absolute;
+    top: 50%; left: 50%;
+    min-width: 100%; min-height: 100%;
+    width: 100%; height: 100%;
+    transform: translate(-50%, -50%) scale(1.05);
+    object-fit: cover;
+    z-index: 0;
+}
+.overlay {
+    background: linear-gradient(160deg, rgba(22, 74, 65, 0.48) 0%, rgba(10, 30, 25, 0.52) 100%);
+    z-index: 10;
+}
+
+/* ── Scroll Reveal ─────────────────────────────────────────── */
+.reveal-fade-up {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.75s cubic-bezier(0.4,0,0.2,1), transform 0.75s cubic-bezier(0.4,0,0.2,1);
+}
+.reveal-fade-up.visible { opacity: 1; transform: translateY(0); }
+
+.stagger-1 { transition-delay: 0.08s; }
+.stagger-2 { transition-delay: 0.18s; }
+.stagger-3 { transition-delay: 0.28s; }
+.stagger-4 { transition-delay: 0.38s; }
+
+/* ── 60 FPS Continuous Infinite Marquee ────────────────────── */
+.brand-marquee-container {
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+    user-select: none;
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+.brand-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-continuous 30s linear infinite;
+    will-change: transform;
+}
+.brand-marquee-container:hover .brand-marquee-track {
+    animation-play-state: paused;
+}
+@keyframes marquee-continuous {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+.brand-badge {
+    height: 56px;
+    padding: 0 24px;
+    border-radius: 16px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #334155;
+    white-space: nowrap;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+.brand-badge:hover {
+    border-color: #4D774E;
+    color: #164A41;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(22,74,65,0.12);
+}
+
+/* ── Image zoom on hover wrapper ──────────────────────────── */
+.img-zoom-wrap { overflow: hidden; }
+.img-zoom-wrap img {
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.img-zoom-wrap:hover img { transform: scale(1.08); }
+
+/* ── Focus Visible ─────────────────────────────────────────── */
+:focus-visible {
+    outline: 2.5px solid #F1B24A;
+    outline-offset: 3px;
+}
+
+/* ── Print ─────────────────────────────────────────────────── */
+@media print { .whatsapp-float, #header, #mobile-menu { display: none !important; } }
+

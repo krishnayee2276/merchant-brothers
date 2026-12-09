@@ -1,0 +1,131 @@
+/* ============================================================
+   Merchant Brothers – Admin Panel Stylesheet
+   ============================================================ */
+
+/* ── Sidebar ─────────────────────────────────────────────── */
+#sidebar {
+    transition: width 0.3s ease, transform 0.3s ease;
+    width: 260px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
+}
+#sidebar.collapsed {
+    width: 72px;
+}
+#sidebar .nav-label {
+    transition: opacity 0.2s ease, width 0.2s ease;
+}
+#sidebar.collapsed .nav-label {
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+#sidebar.collapsed .sidebar-logo-text,
+#sidebar.collapsed .sidebar-logo-full {
+    display: none;
+}
+#sidebar .sidebar-logo-mini {
+    display: none;
+}
+#sidebar.collapsed .sidebar-logo-mini {
+    display: block;
+}
+#sidebar.collapsed .sidebar-brand-link {
+    padding: 0.875rem 0.75rem;
+    min-height: 72px;
+}
+#sidebar .sidebar-icon {
+    min-width: 20px;
+}
+
+/* ── Main content area ───────────────────────────────────── */
+#main-content {
+    flex: 1;
+    min-width: 0;
+    margin-left: 0;
+}
+#main-content.expanded {
+    margin-left: 0;
+}
+
+/* ── Mobile sidebar overlay ──────────────────────────────── */
+@media (max-width: 768px) {
+    #sidebar {
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        z-index: 50;
+        transform: translateX(-100%);
+        width: 260px !important;
+    }
+    #sidebar.mobile-open {
+        transform: translateX(0);
+    }
+    #main-content {
+        margin-left: 0 !important;
+    }
+    #mobile-overlay {
+        display: none;
+        position: fixed; inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 40;
+    }
+    #mobile-overlay.active {
+        display: block;
+    }
+}
+
+/* ── Stat cards ──────────────────────────────────────────── */
+.stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px -6px rgba(22,74,65,0.12);
+}
+
+/* ── Table rows ──────────────────────────────────────────── */
+.data-table tbody tr {
+    transition: background-color 0.15s ease;
+}
+.data-table tbody tr:hover {
+    background-color: #f8fdf9;
+}
+
+/* ── Image preview ───────────────────────────────────────── */
+.img-preview {
+    transition: opacity 0.3s ease;
+}
+
+/* ── Form inputs focus ───────────────────────────────────── */
+.admin-input:focus {
+    outline: none;
+    border-color: #4D774E;
+    box-shadow: 0 0 0 3px rgba(77,119,78,0.15);
+}
+
+/* ── Status badges ───────────────────────────────────────── */
+.badge-active   { background: #dcfce7; color: #166534; }
+.badge-inactive { background: #fee2e2; color: #991b1b; }
+.badge-unread   { background: #fef9c3; color: #854d0e; }
+.badge-read     { background: #f1f5f9; color: #475569; }
+
+/* ── Scrollbar (WebKit) ──────────────────────────────────── */
+#sidebar::-webkit-scrollbar { width: 4px; }
+#sidebar::-webkit-scrollbar-track { background: transparent; }
+#sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+/* ── Gallery preview grid ────────────────────────────────── */
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+}
+.gallery-grid img {
+    width: 100%; height: 100px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 2px solid #e5e7eb;
+}

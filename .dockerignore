@@ -1,0 +1,15 @@
+.git
+.gitignore
+includes/config.php
+.env
+.env.*
+*.sql
+*.log
+*.bak
+*.tmp
+logs/*
+!logs/.htaccess
+storage/*
+!storage/.htaccess
+uploads/inquiries/*
+Merchant_Brothers_*_Report.md

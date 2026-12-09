@@ -14,8 +14,11 @@ function getPDO(): PDO
     static $pdo = null;
     if ($pdo === null) {
         $dsn = sprintf(
-            'mysql:host=%s;dbname=%s;charset=%s',
-            DB_HOST, DB_NAME, DB_CHARSET
+            'mysql:host=%s;%sdbname=%s;charset=%s',
+            DB_HOST,
+            defined('DB_PORT') && DB_PORT !== '' ? 'port=' . DB_PORT . ';' : '',
+            DB_NAME,
+            DB_CHARSET
         );
         $options = [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,

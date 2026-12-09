@@ -199,7 +199,7 @@ require_once __DIR__ . '/components/navbar.php';
 
                 <div class="group bg-gray-50 rounded-3xl p-6 border border-gray-100 hover:shadow-xl transition-all duration-300 reveal-fade-up stagger-1">
                     <div class="relative mb-6 overflow-hidden rounded-2xl bg-brand-dark">
-                        <img src="assets/images/hardiknayi.jpeg"
+                        <img src="assets/images/hardik-nayi.jpg"
                              alt="Hardik Nayi - Technical Director & Co-Founder"
                              loading="lazy"
                              width="400"

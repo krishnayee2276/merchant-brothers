@@ -186,8 +186,8 @@ try {
         <div class="border-t border-white/8 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-white/40 font-nav">
             <p>&copy; <?= date('Y') ?> Merchant Brothers. All rights reserved.</p>
             <div class="flex items-center gap-5">
-                <a href="/merchant-brothers/contact.php" class="hover:text-white transition-colors">Privacy Policy</a>
-                <a href="/merchant-brothers/contact.php" class="hover:text-white transition-colors">Terms of Service</a>
+                <a href="<?= e(defined('BASE_PATH') ? BASE_PATH : '/merchant-brothers') ?>/privacy-policy.php" class="hover:text-white transition-colors">Privacy Policy</a>
+                <a href="<?= e(defined('BASE_PATH') ? BASE_PATH : '/merchant-brothers') ?>/terms-of-service.php" class="hover:text-white transition-colors">Terms &amp; Conditions</a>
             </div>
         </div>
 

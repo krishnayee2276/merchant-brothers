@@ -31,6 +31,9 @@ define('DB_USER',    getenv('DB_USER') ?: (getenv('MYSQLUSER') ?: 'root'));
 define('DB_PASS',    getenv('DB_PASS') !== false ? getenv('DB_PASS') : (getenv('MYSQLPASSWORD') !== false ? getenv('MYSQLPASSWORD') : ''));
 define('DB_CHARSET', 'utf8mb4');
 
+define('RESEND_API_KEY', getenv('RESEND_API_KEY') ?: '');
+define('RESEND_FROM',    getenv('RESEND_FROM') ?: 'onboarding@resend.dev');
+
 define('COPY_YEAR', date('Y'));
 
 ini_set('display_errors', '0');

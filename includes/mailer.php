@@ -48,8 +48,16 @@ function send_email(string $to, string $subject, string $body, string $fromName 
 
     $sent = false;
 
-    // If SMTP Host is configured, attempt sending
-    if (!empty($smtpHost)) {
+    // 1. Primary: Resend API (if API key configured)
+    $resendKey  = trim((string)(defined('RESEND_API_KEY') && RESEND_API_KEY !== '' ? RESEND_API_KEY : (getenv('RESEND_API_KEY') ?: get_setting('resend_api_key', ''))));
+    $resendFrom = trim((string)(defined('RESEND_FROM') && RESEND_FROM !== '' ? RESEND_FROM : (getenv('RESEND_FROM') ?: get_setting('resend_from', 'onboarding@resend.dev'))));
+
+    if ($resendKey !== '' && filter_var($safeTo, FILTER_VALIDATE_EMAIL)) {
+        $sent = send_via_resend($resendKey, $resendFrom, $safeFrom, $safeTo, $safeSubject, $htmlBody, $smtpFrom);
+    }
+
+    // 2. Fallback: SMTP / PHP mail()
+    if (!$sent && !empty($smtpHost)) {
         try {
             ini_set('SMTP', $smtpHost);
             ini_set('smtp_port', (string)$smtpPort);
@@ -57,8 +65,7 @@ function send_email(string $to, string $subject, string $body, string $fromName 
         } catch (\Throwable $e) {
             $sent = false;
         }
-    } else {
-        // Fallback to standard mail()
+    } elseif (!$sent && $resendKey === '') {
         $sent = @mail($safeTo, $safeSubject, $htmlBody, $headers);
     }
 
@@ -66,6 +73,62 @@ function send_email(string $to, string $subject, string $body, string $fromName 
     log_email($safeTo, $safeSubject, $body, $sent);
 
     return $sent;
+}
+
+function send_via_resend(string $apiKey, string $fromEmail, string $fromName, string $to, string $subject, string $htmlBody, string $replyTo): bool
+{
+    $payload = json_encode([
+        'from'     => sprintf('%s <%s>', $fromName, $fromEmail),
+        'to'       => [$to],
+        'subject'  => $subject,
+        'html'     => $htmlBody,
+        'reply_to' => $replyTo,
+    ]);
+    if ($payload === false) {
+        return false;
+    }
+
+    if (function_exists('curl_init')) {
+        $ch = @curl_init('https://api.resend.com/emails');
+        if ($ch) {
+            curl_setopt_array($ch, [
+                CURLOPT_POST           => true,
+                CURLOPT_POSTFIELDS     => $payload,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT        => 10,
+                CURLOPT_HTTPHEADER     => [
+                    'Authorization: Bearer ' . $apiKey,
+                    'Content-Type: application/json',
+                ],
+            ]);
+            $resp = curl_exec($ch);
+            $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            if ($code >= 200 && $code < 300) {
+                return true;
+            }
+            error_log('Resend API error (HTTP ' . $code . '): ' . (string)$resp);
+            return false;
+        }
+    }
+
+    // Fallback to stream context if cURL extension is unavailable
+    $ctx = stream_context_create([
+        'http' => [
+            'method'        => 'POST',
+            'header'        => "Authorization: Bearer {$apiKey}\r\nContent-Type: application/json\r\n",
+            'content'       => $payload,
+            'timeout'       => 10,
+            'ignore_errors' => true,
+        ],
+    ]);
+    $resp = @file_get_contents('https://api.resend.com/emails', false, $ctx);
+    $statusLine = $http_response_header[0] ?? '';
+    if (preg_match('/\s(2\d\d)\s/', $statusLine)) {
+        return true;
+    }
+    error_log('Resend stream error (' . $statusLine . '): ' . (string)$resp);
+    return false;
 }
 
 function log_email(string $to, string $subject, string $body, bool $sent): void

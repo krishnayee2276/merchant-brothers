@@ -19,6 +19,10 @@ define('DB_USER',    'your_db_user');
 define('DB_PASS',    'your_db_password');
 define('DB_CHARSET', 'utf8mb4');
 
+// Resend Email API (Optional – leave blank to use fallback logger/mail)
+define('RESEND_API_KEY', '');
+define('RESEND_FROM',    'onboarding@resend.dev');
+
 // Year for copyright
 define('COPY_YEAR', date('Y'));
 

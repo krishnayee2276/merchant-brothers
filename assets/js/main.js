@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     observer.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        }, { threshold: 0.01, rootMargin: '0px 0px 100px 0px' });
 
         document.querySelectorAll('.reveal-fade-up').forEach(function (el) {
             revealObserver.observe(el);
@@ -79,13 +79,14 @@ document.addEventListener('DOMContentLoaded', function () {
     /* ── Header Sticky Scroll Blur Listener ────────────────────── */
     const header = document.getElementById('header');
     if (header) {
+        let lastScrolled = false;
         window.addEventListener('scroll', function () {
-            if (window.scrollY > 30) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
+            const isScrolled = window.scrollY > 30;
+            if (isScrolled !== lastScrolled) {
+                lastScrolled = isScrolled;
+                header.classList.toggle('scrolled', isScrolled);
             }
-        });
+        }, { passive: true });
     }
 
 });

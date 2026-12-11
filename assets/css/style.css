@@ -76,8 +76,8 @@ nav a, .nav-link, .nav-link-animated { font-family: 'Inter', sans-serif; font-we
 }
 #header.scrolled {
     background-color: rgba(22, 74, 65, 0.98) !important;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 10px 30px -10px rgba(0,0,0,0.4);
 }
 
@@ -320,14 +320,14 @@ nav a, .nav-link, .nav-link-animated { font-family: 'Inter', sans-serif; font-we
 /* ── Scroll Reveal ─────────────────────────────────────────── */
 .reveal-fade-up {
     opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 0.75s cubic-bezier(0.4,0,0.2,1), transform 0.75s cubic-bezier(0.4,0,0.2,1);
+    transform: translateY(16px);
+    transition: opacity 0.35s cubic-bezier(0.4,0,0.2,1), transform 0.35s cubic-bezier(0.4,0,0.2,1);
 }
 .reveal-fade-up.visible { opacity: 1; transform: translateY(0); }
 
-.stagger-1 { transition-delay: 0.08s; }
-.stagger-2 { transition-delay: 0.18s; }
-.stagger-3 { transition-delay: 0.28s; }
+.stagger-1 { transition-delay: 0.04s; }
+.stagger-2 { transition-delay: 0.08s; }
+.stagger-3 { transition-delay: 0.12s; }
 .stagger-4 { transition-delay: 0.38s; }
 
 /* ── 60 FPS Continuous Infinite Marquee ────────────────────── */

@@ -32,7 +32,7 @@ define('DB_PASS',    getenv('DB_PASS') !== false ? getenv('DB_PASS') : (getenv('
 define('DB_CHARSET', 'utf8mb4');
 
 define('RESEND_API_KEY', getenv('RESEND_API_KEY') ?: '');
-define('RESEND_FROM',    getenv('RESEND_FROM') ?: 'onboarding@resend.dev');
+define('RESEND_FROM',    getenv('RESEND_FROM') ?: 'info@infomerchantbrother.com');
 
 define('COPY_YEAR', date('Y'));
 

@@ -13,7 +13,7 @@ function send_email(string $to, string $subject, string $body, string $fromName 
     $smtpUser = get_setting('smtp_user', defined('SMTP_USER') ? SMTP_USER : '');
     $smtpPass = get_setting('smtp_pass', defined('SMTP_PASS') ? SMTP_PASS : '');
     $smtpPort = (int)get_setting('smtp_port', defined('SMTP_PORT') ? SMTP_PORT : '587');
-    $smtpFrom = get_setting('site_email', defined('SMTP_FROM') ? SMTP_FROM : 'info@merchantbrothers.com');
+    $smtpFrom = get_setting('site_email', defined('SMTP_FROM') ? SMTP_FROM : 'info@infomerchantbrother.com');
 
     $safeSubject = trim(preg_replace('/[\r\n]+/', ' ', $subject));
     $safeTo      = trim(preg_replace('/[\r\n]+/', '', $to));
@@ -47,13 +47,19 @@ function send_email(string $to, string $subject, string $body, string $fromName 
     </html>";
 
     $sent = false;
+    $mailNote = '';
 
     // 1. Primary: Resend API (if API key configured)
     $resendKey  = trim((string)(defined('RESEND_API_KEY') && RESEND_API_KEY !== '' ? RESEND_API_KEY : (getenv('RESEND_API_KEY') ?: get_setting('resend_api_key', ''))));
-    $resendFrom = trim((string)(defined('RESEND_FROM') && RESEND_FROM !== '' ? RESEND_FROM : (getenv('RESEND_FROM') ?: get_setting('resend_from', 'onboarding@resend.dev'))));
+    $resendFrom = trim((string)(defined('RESEND_FROM') && RESEND_FROM !== '' ? RESEND_FROM : (getenv('RESEND_FROM') ?: get_setting('resend_from', 'info@infomerchantbrother.com'))));
+    if ($resendFrom === '' || $resendFrom === 'onboarding@resend.dev') {
+        $resendFrom = 'info@infomerchantbrother.com';
+    }
 
     if ($resendKey !== '' && filter_var($safeTo, FILTER_VALIDATE_EMAIL)) {
-        $sent = send_via_resend($resendKey, $resendFrom, $safeFrom, $safeTo, $safeSubject, $htmlBody, $smtpFrom);
+        $sent = send_via_resend($resendKey, $resendFrom, $safeFrom, $safeTo, $safeSubject, $htmlBody, $smtpFrom, $mailNote);
+    } elseif ($resendKey === '') {
+        $mailNote = 'RESEND_API_KEY not configured';
     }
 
     // 2. Fallback: SMTP / PHP mail()
@@ -70,12 +76,12 @@ function send_email(string $to, string $subject, string $body, string $fromName 
     }
 
     // Always log for audit and verification
-    log_email($safeTo, $safeSubject, $body, $sent);
+    log_email($safeTo, $safeSubject, $body, $sent, $mailNote);
 
     return $sent;
 }
 
-function send_via_resend(string $apiKey, string $fromEmail, string $fromName, string $to, string $subject, string $htmlBody, string $replyTo): bool
+function send_via_resend(string $apiKey, string $fromEmail, string $fromName, string $to, string $subject, string $htmlBody, string $replyTo, string &$note = ''): bool
 {
     $payload = json_encode([
         'from'     => sprintf('%s <%s>', $fromName, $fromEmail),
@@ -85,6 +91,7 @@ function send_via_resend(string $apiKey, string $fromEmail, string $fromName, st
         'reply_to' => $replyTo,
     ]);
     if ($payload === false) {
+        $note = 'Resend JSON encode failed';
         return false;
     }
 
@@ -102,12 +109,15 @@ function send_via_resend(string $apiKey, string $fromEmail, string $fromName, st
                 ],
             ]);
             $resp = curl_exec($ch);
+            $cerr = curl_error($ch);
             $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
             if ($code >= 200 && $code < 300) {
+                $note = 'Resend HTTP ' . $code;
                 return true;
             }
-            error_log('Resend API error (HTTP ' . $code . '): ' . (string)$resp);
+            $note = 'Resend HTTP ' . $code . ($cerr ? " ($cerr)" : '') . ': ' . (string)$resp;
+            error_log($note);
             return false;
         }
     }
@@ -125,13 +135,15 @@ function send_via_resend(string $apiKey, string $fromEmail, string $fromName, st
     $resp = @file_get_contents('https://api.resend.com/emails', false, $ctx);
     $statusLine = $http_response_header[0] ?? '';
     if (preg_match('/\s(2\d\d)\s/', $statusLine)) {
+        $note = 'Resend stream ' . $statusLine;
         return true;
     }
-    error_log('Resend stream error (' . $statusLine . '): ' . (string)$resp);
+    $note = 'Resend stream error (' . $statusLine . '): ' . (string)$resp;
+    error_log($note);
     return false;
 }
 
-function log_email(string $to, string $subject, string $body, bool $sent): void
+function log_email(string $to, string $subject, string $body, bool $sent, string $note = ''): void
 {
     $logDir = __DIR__ . '/../logs';
     if (!is_dir($logDir)) {
@@ -140,6 +152,7 @@ function log_email(string $to, string $subject, string $body, bool $sent): void
     $logFile = $logDir . '/email.log';
     $timestamp = date('Y-m-d H:i:s');
     $status = $sent ? 'SENT' : 'LOGGED_ONLY';
-    $logMessage = "[$timestamp] [$status] To: $to | Subject: $subject\nBody:\n$body\n" . str_repeat('-', 60) . "\n";
+    $noteStr = $note !== '' ? " | Note: $note" : '';
+    $logMessage = "[$timestamp] [$status] To: $to | Subject: $subject$noteStr\nBody:\n$body\n" . str_repeat('-', 60) . "\n";
     @file_put_contents($logFile, $logMessage, FILE_APPEND);
 }

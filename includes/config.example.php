@@ -21,7 +21,7 @@ define('DB_CHARSET', 'utf8mb4');
 
 // Resend Email API (Optional – leave blank to use fallback logger/mail)
 define('RESEND_API_KEY', '');
-define('RESEND_FROM',    'onboarding@resend.dev');
+define('RESEND_FROM',    'info@infomerchantbrother.com');
 
 // Year for copyright
 define('COPY_YEAR', date('Y'));

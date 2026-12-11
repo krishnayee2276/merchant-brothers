@@ -1,0 +1,46 @@
+name: Deploy Merchant Brothers to Hosting via FTP
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  ftp-deploy:
+    name: FTP Deploy Changed Files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Sync changed files via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /infomerchantbrother.com/htdocs/
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .dockerignore
+            Dockerfile
+            docker-entrypoint.sh
+            .env
+            .env.*
+            .npmrc
+            package-lock.json
+            README.md
+            Merchant_Brothers_*_Report.md
+            includes/config.php
+            includes/config.example.php
+            logs/*.log
+            storage/cache/**
+            uploads/inquiries/**
+            assets/videos/hero.mp4

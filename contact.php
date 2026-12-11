@@ -85,7 +85,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                              "Phone: {$formData['phone']}\n" .
                              "Subject: {$formData['subject']}\n\n" .
                              "Message:\n{$formData['message']}";
-                send_email($adminEmail, $adminSubject, $adminBody);
+                $adminRecipients = array_values(array_unique(array_filter([
+                    $adminEmail,
+                    'info.merchantbrothers@gmail.com',
+                    'info@infomerchantbrother.com',
+                ])));
+                foreach ($adminRecipients as $rcpt) {
+                    send_email($rcpt, $adminSubject, $adminBody);
+                }
 
                 // Customer Confirmation
                 $custSubject = "Thank you for contacting Merchant Brothers";

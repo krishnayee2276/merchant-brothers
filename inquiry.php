@@ -186,7 +186,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                  "Preferred Contact: {$formData['contact_method']}\n" .
                                  "Attachment: " . ($attachmentFilename ? "Attached" : "None") . "\n\n" .
                                  "Requirements:\n{$formData['requirements']}";
-                    send_email($adminEmail, $adminSubject, $adminBody);
+                    $adminRecipients = array_values(array_unique(array_filter([
+                        $adminEmail,
+                        'info.merchantbrothers@gmail.com',
+                        'info@infomerchantbrother.com',
+                    ])));
+                    foreach ($adminRecipients as $rcpt) {
+                        send_email($rcpt, $adminSubject, $adminBody);
+                    }
 
                     // Customer Receipt Email
                     $custSubject = "Quote Request Received - Merchant Brothers";

@@ -47,6 +47,12 @@ ErrorDocument 500 /500.php
     RewriteEngine On
     RewriteBase /
 
+    # Force HTTPS (proxy-safe for InfinityFree, skip localhost)
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
     # Map /merchant-brothers/* paths to root (for root-domain hosting)
     RewriteRule ^merchant-brothers/(.*)$ $1 [L,QSA]
 

@@ -40,6 +40,7 @@ require_once __DIR__ . '/components/navbar.php';
                class="absolute inset-0 w-full h-full object-cover scale-105 transition-transform duration-1000 z-0">
             <source src="assets/videos/hero.mp4" type="video/mp4">
             <source src="/merchant-brothers/assets/videos/hero.mp4" type="video/mp4">
+            <source src="https://raw.githubusercontent.com/krishnayee2276/merchant-brothers/main/assets/videos/hero.mp4" type="video/mp4">
             <img src="assets/images/hero.jpg" alt="Merchant Brothers Industrial Manufacturing" class="w-full h-full object-cover">
         </video>
 

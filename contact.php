@@ -11,6 +11,8 @@ require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/mailer.php';
 require_once __DIR__ . '/admin/includes/csrf.php';
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 csrf_ensure_session();
 
 $success_msg = '';

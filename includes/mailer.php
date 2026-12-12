@@ -113,7 +113,9 @@ function send_via_resend(string $apiKey, string $fromEmail, string $fromName, st
             $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
             if ($code >= 200 && $code < 300) {
-                $note = 'Resend HTTP ' . $code;
+                $rData = json_decode((string)$resp, true);
+                $rId   = is_array($rData) ? (string)($rData['id'] ?? '') : '';
+                $note  = 'Resend HTTP ' . $code . ($rId !== '' ? ' (id: ' . $rId . ')' : '');
                 return true;
             }
             $note = 'Resend HTTP ' . $code . ($cerr ? " ($cerr)" : '') . ': ' . (string)$resp;
@@ -135,7 +137,9 @@ function send_via_resend(string $apiKey, string $fromEmail, string $fromName, st
     $resp = @file_get_contents('https://api.resend.com/emails', false, $ctx);
     $statusLine = $http_response_header[0] ?? '';
     if (preg_match('/\s(2\d\d)\s/', $statusLine)) {
-        $note = 'Resend stream ' . $statusLine;
+        $rData = json_decode((string)$resp, true);
+        $rId   = is_array($rData) ? (string)($rData['id'] ?? '') : '';
+        $note  = 'Resend stream ' . $statusLine . ($rId !== '' ? ' (id: ' . $rId . ')' : '');
         return true;
     }
     $note = 'Resend stream error (' . $statusLine . '): ' . (string)$resp;

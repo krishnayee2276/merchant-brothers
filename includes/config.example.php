@@ -19,15 +19,7 @@ define('DB_USER',    'your_db_user');
 define('DB_PASS',    'your_db_password');
 define('DB_CHARSET', 'utf8mb4');
 
-// Gmail SMTP (PHPMailer on port 587 STARTTLS)
-define('SMTP_HOST',   'smtp.gmail.com');
-define('SMTP_PORT',   587);
-define('SMTP_SECURE', 'tls');
-define('SMTP_USER',   'info.merchantbrothers@gmail.com');
-define('SMTP_PASS',   'YOUR_GMAIL_APP_PASSWORD');
-define('SMTP_FROM',   'info.merchantbrothers@gmail.com');
-
-// Resend Email API (Optional fallback – leave blank if using Gmail SMTP)
+// Resend Email API (https://resend.com)
 define('RESEND_API_KEY', '');
 define('RESEND_FROM',    'info@infomerchantbrother.com');
 

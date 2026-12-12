@@ -1,29 +1,35 @@
 <?php
 /**
  * Merchant Brothers – Mailer System
- * SMTP-ready email architecture with fallback logger.
+ * Supports PHPMailer SMTP (Gmail port 587 TLS), Resend API fallback, and audit logging.
  */
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/functions.php';
 
-function send_email(string $to, string $subject, string $body, string $fromName = 'Merchant Brothers'): bool
+if (file_exists(__DIR__ . '/phpmailer/PHPMailer.php')) {
+    require_once __DIR__ . '/phpmailer/Exception.php';
+    require_once __DIR__ . '/phpmailer/PHPMailer.php';
+    require_once __DIR__ . '/phpmailer/SMTP.php';
+}
+
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception as PHPMailerException;
+
+function send_email(string $to, string $subject, string $body, string $fromName = 'Merchant Brothers', string $replyTo = ''): bool
 {
-    $smtpHost = get_setting('smtp_host', defined('SMTP_HOST') ? SMTP_HOST : '');
-    $smtpUser = get_setting('smtp_user', defined('SMTP_USER') ? SMTP_USER : '');
-    $smtpPass = get_setting('smtp_pass', defined('SMTP_PASS') ? SMTP_PASS : '');
-    $smtpPort = (int)get_setting('smtp_port', defined('SMTP_PORT') ? SMTP_PORT : '587');
-    $smtpFrom = get_setting('site_email', defined('SMTP_FROM') ? SMTP_FROM : 'info@infomerchantbrother.com');
+    $smtpHost   = trim((string)(defined('SMTP_HOST') && SMTP_HOST !== '' ? SMTP_HOST : get_setting('smtp_host', '')));
+    $smtpUser   = trim((string)(defined('SMTP_USER') && SMTP_USER !== '' ? SMTP_USER : get_setting('smtp_user', '')));
+    $smtpPass   = trim((string)(defined('SMTP_PASS') && SMTP_PASS !== '' ? SMTP_PASS : get_setting('smtp_pass', '')));
+    $smtpPort   = (int)(defined('SMTP_PORT') && SMTP_PORT !== '' ? SMTP_PORT : get_setting('smtp_port', '587'));
+    $smtpSecure = trim((string)(defined('SMTP_SECURE') && SMTP_SECURE !== '' ? SMTP_SECURE : 'tls'));
+    $smtpFrom   = trim((string)(defined('SMTP_FROM') && SMTP_FROM !== '' ? SMTP_FROM : get_setting('site_email', 'info.merchantbrothers@gmail.com')));
 
     $safeSubject = trim(preg_replace('/[\r\n]+/', ' ', $subject));
     $safeTo      = trim(preg_replace('/[\r\n]+/', '', $to));
     $safeFrom    = trim(preg_replace('/[\r\n]+/', ' ', $fromName));
-
-    $headers  = "MIME-Version: 1.0\r\n";
-    $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
-    $headers .= "From: " . sprintf('=?UTF-8?B?%s?= <%s>', base64_encode($safeFrom), $smtpFrom) . "\r\n";
-    $headers .= "Reply-To: " . $smtpFrom . "\r\n";
-    $headers .= "X-Mailer: PHP/" . phpversion();
+    $safeReplyTo = trim(preg_replace('/[\r\n]+/', '', $replyTo));
+    $effectiveReplyTo = filter_var($safeReplyTo, FILTER_VALIDATE_EMAIL) ? $safeReplyTo : $smtpFrom;
 
     $safeHtmlText = nl2br(htmlspecialchars($body, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 
@@ -39,7 +45,7 @@ function send_email(string $to, string $subject, string $body, string $fromName 
             <div style='font-size: 14px; line-height: 1.6; color: #374151;'>
                 " . $safeHtmlText . "
             </div>
-            <div style='margin-top: 30px; pt-15; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; text-align: center;'>
+            <div style='margin-top: 30px; padding-top: 15px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; text-align: center;'>
                 &copy; " . date('Y') . " Merchant Brothers Industrial Supply. All rights reserved.
             </div>
         </div>
@@ -49,36 +55,95 @@ function send_email(string $to, string $subject, string $body, string $fromName 
     $sent = false;
     $mailNote = '';
 
-    // 1. Primary: Resend API (if API key configured)
+    // 1. Primary: PHPMailer SMTP (Gmail port 587 STARTTLS)
+    $hasValidSmtpPass = ($smtpPass !== '' && $smtpPass !== 'YOUR_GMAIL_APP_PASSWORD' && $smtpPass !== 'YOUR_16_CHAR_GOOGLE_APP_PASSWORD');
+    if ($smtpHost !== '' && $smtpUser !== '' && $hasValidSmtpPass && class_exists(PHPMailer::class) && filter_var($safeTo, FILTER_VALIDATE_EMAIL)) {
+        $sent = send_via_phpmailer($smtpHost, $smtpPort, $smtpSecure, $smtpUser, $smtpPass, $smtpFrom, $safeFrom, $safeTo, $effectiveReplyTo, $safeSubject, $htmlBody, $body, $mailNote);
+    }
+
+    // 2. Secondary: Resend API (if API key configured and SMTP not used/failed)
     $resendKey  = trim((string)(defined('RESEND_API_KEY') && RESEND_API_KEY !== '' ? RESEND_API_KEY : (getenv('RESEND_API_KEY') ?: get_setting('resend_api_key', ''))));
     $resendFrom = trim((string)(defined('RESEND_FROM') && RESEND_FROM !== '' ? RESEND_FROM : (getenv('RESEND_FROM') ?: get_setting('resend_from', 'info@infomerchantbrother.com'))));
     if ($resendFrom === '' || $resendFrom === 'onboarding@resend.dev') {
         $resendFrom = 'info@infomerchantbrother.com';
     }
 
-    if ($resendKey !== '' && filter_var($safeTo, FILTER_VALIDATE_EMAIL)) {
-        $sent = send_via_resend($resendKey, $resendFrom, $safeFrom, $safeTo, $safeSubject, $htmlBody, $smtpFrom, $mailNote);
-    } elseif ($resendKey === '') {
-        $mailNote = 'RESEND_API_KEY not configured';
+    if (!$sent && $resendKey !== '' && filter_var($safeTo, FILTER_VALIDATE_EMAIL)) {
+        $resendNote = '';
+        $sent = send_via_resend($resendKey, $resendFrom, $safeFrom, $safeTo, $safeSubject, $htmlBody, $effectiveReplyTo, $resendNote);
+        $mailNote = $mailNote !== '' ? ($mailNote . ' | ' . $resendNote) : $resendNote;
     }
 
-    // 2. Fallback: SMTP / PHP mail()
-    if (!$sent && !empty($smtpHost)) {
-        try {
-            ini_set('SMTP', $smtpHost);
-            ini_set('smtp_port', (string)$smtpPort);
-            $sent = @mail($safeTo, $safeSubject, $htmlBody, $headers);
-        } catch (\Throwable $e) {
-            $sent = false;
-        }
-    } elseif (!$sent && $resendKey === '') {
+    // 3. Fallback: standard PHP mail() only if neither SMTP nor Resend was configured
+    if (!$sent && !$hasValidSmtpPass && $resendKey === '') {
+        $headers  = "MIME-Version: 1.0\r\n";
+        $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
+        $headers .= "From: " . sprintf('=?UTF-8?B?%s?= <%s>', base64_encode($safeFrom), $smtpFrom) . "\r\n";
+        $headers .= "Reply-To: " . $effectiveReplyTo . "\r\n";
+        $headers .= "X-Mailer: PHP/" . phpversion();
         $sent = @mail($safeTo, $safeSubject, $htmlBody, $headers);
+        if (!$sent && $mailNote === '') {
+            $mailNote = 'SMTP_PASS and RESEND_API_KEY not configured';
+        }
     }
 
-    // Always log for audit and verification
+    // Always log for audit and verification (never log passwords or API keys)
     log_email($safeTo, $safeSubject, $body, $sent, $mailNote);
 
     return $sent;
+}
+
+function send_via_phpmailer(
+    string $host,
+    int $port,
+    string $secure,
+    string $user,
+    string $pass,
+    string $fromEmail,
+    string $fromName,
+    string $to,
+    string $replyTo,
+    string $subject,
+    string $htmlBody,
+    string $altBody,
+    string &$note = ''
+): bool {
+    $mail = new PHPMailer(true);
+    try {
+        $mail->isSMTP();
+        $mail->Host       = $host;
+        $mail->SMTPAuth   = true;
+        $mail->Username   = $user;
+        $mail->Password   = $pass;
+        $mail->SMTPSecure = (strtolower($secure) === 'ssl') ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port       = $port > 0 ? $port : 587;
+        $mail->Timeout    = 12;
+        $mail->CharSet    = 'UTF-8';
+
+        $senderAddr = filter_var($fromEmail, FILTER_VALIDATE_EMAIL) ? $fromEmail : $user;
+        $mail->setFrom($senderAddr, $fromName);
+        $mail->addAddress($to);
+        if (filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+            $mail->addReplyTo($replyTo);
+        }
+
+        $mail->isHTML(true);
+        $mail->Subject = $subject;
+        $mail->Body    = $htmlBody;
+        $mail->AltBody = $altBody;
+
+        $mail->send();
+        $note = 'PHPMailer SMTP SENT (' . $host . ':' . $mail->Port . ')';
+        return true;
+    } catch (PHPMailerException $e) {
+        $note = 'PHPMailer SMTP error: ' . $mail->ErrorInfo;
+        error_log($note);
+        return false;
+    } catch (\Throwable $e) {
+        $note = 'PHPMailer error: ' . $e->getMessage();
+        error_log($note);
+        return false;
+    }
 }
 
 function send_via_resend(string $apiKey, string $fromEmail, string $fromName, string $to, string $subject, string $htmlBody, string $replyTo, string &$note = ''): bool
@@ -124,7 +189,6 @@ function send_via_resend(string $apiKey, string $fromEmail, string $fromName, st
         }
     }
 
-    // Fallback to stream context if cURL extension is unavailable
     $ctx = stream_context_create([
         'http' => [
             'method'        => 'POST',

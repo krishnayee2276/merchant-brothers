@@ -189,12 +189,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                  "Attachment: " . ($attachmentFilename ? "Attached" : "None") . "\n\n" .
                                  "Requirements:\n{$formData['requirements']}";
                     $adminRecipients = array_values(array_unique(array_filter([
-                        $adminEmail,
                         'info.merchantbrothers@gmail.com',
-                        'info@infomerchantbrother.com',
+                        $adminEmail,
                     ])));
                     foreach ($adminRecipients as $rcpt) {
-                        send_email($rcpt, $adminSubject, $adminBody);
+                        send_email($rcpt, $adminSubject, $adminBody, $formData['full_name'] . ' (RFQ)', $formData['email']);
                     }
 
                     // Customer Receipt Email
@@ -206,7 +205,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 "- Product: {$formData['product_name']}\n" .
                                 "- Quantity: {$formData['quantity']}\n\n" .
                                 "Best regards,\nMerchant Brothers Industrial Supply";
-                    send_email($formData['email'], $custSubject, $custBody);
+                    send_email($formData['email'], $custSubject, $custBody, 'Merchant Brothers', 'info.merchantbrothers@gmail.com');
 
                     $_SESSION['inquiry_last_submit'] = time();
                     csrf_regenerate();

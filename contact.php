@@ -88,12 +88,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                              "Subject: {$formData['subject']}\n\n" .
                              "Message:\n{$formData['message']}";
                 $adminRecipients = array_values(array_unique(array_filter([
-                    $adminEmail,
                     'info.merchantbrothers@gmail.com',
-                    'info@infomerchantbrother.com',
+                    $adminEmail,
                 ])));
                 foreach ($adminRecipients as $rcpt) {
-                    send_email($rcpt, $adminSubject, $adminBody);
+                    send_email($rcpt, $adminSubject, $adminBody, $formData['full_name'] . ' (via Website)', $formData['email']);
                 }
 
                 // Customer Confirmation
@@ -101,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $custBody = "Dear {$formData['full_name']},\n\n" .
                             "Thank you for contacting Merchant Brothers. We have received your message regarding '{$formData['subject']}' and our engineering team will get back to you within 24 business hours.\n\n" .
                             "Best regards,\nMerchant Brothers Technical Support Team";
-                send_email($formData['email'], $custSubject, $custBody);
+                send_email($formData['email'], $custSubject, $custBody, 'Merchant Brothers', 'info.merchantbrothers@gmail.com');
 
                 $_SESSION['contact_last_submit'] = time();
                 csrf_regenerate();
